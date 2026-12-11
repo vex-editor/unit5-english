@@ -6,7 +6,7 @@
 <title>الوحدة الخامسة — The Greenhouse Effect | إنجليزي تانية بكالوريا</title>
 <meta name="description" content="شرح الوحدة الخامسة من منهج إنجليزي تانية بكالوريا 2027: مفردات بحيل ذاكرة، دروس بالمصري، قواعد، واختبارات بتشرح كل إجابة.">
 <meta name="theme-color" content="#0b1016">
-<link rel="stylesheet" href="2-styles.css">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="glow g1"></div><div class="glow g2"></div>
@@ -36,9 +36,12 @@
   <a href="#/sources">المصادر</a>
 </footer>
 <script>
-  // الأصول مرفوعة بأسماء مرقّمة؛ نخلي التطبيق يقرأ ملف البيانات الصحيح
-  (function(){ const f = window.fetch; window.fetch = function(u,o){ return f.call(this, u === 'data.json' ? '4-data.json' : u, o); }; })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
 </script>
-<script src="3-app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
