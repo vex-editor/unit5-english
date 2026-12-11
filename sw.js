@@ -1,4 +1,4 @@
-const CACHE = 'unit5-v1';
+const CACHE = 'unit5-v2';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'data.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
