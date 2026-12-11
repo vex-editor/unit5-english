@@ -438,7 +438,12 @@ function toast(msg) {
 
 // ---------- boot ----------
 async function boot() {
-  D = await (await fetch('data.json')).json();
+  if (window.__U5_DATA__) {
+    D = window.__U5_DATA__;
+  } else {
+    const res = await fetch('data.json');
+    D = await res.json();
+  }
   words = [].concat(D.vocab51, D.vocab52, D.vocab53, D.vocab54);
   words.forEach(w => { wordById[w.id] = w; });
   lessons = [D.lesson51, D.lesson52, D.lesson53, D.lesson54];
