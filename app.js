@@ -5,6 +5,7 @@ const DAY = 86400000;
 const BOX = [0, 1, 2, 4, 7, 15, 30];
 const LETTERS = ['أ', 'ب', 'ج', 'د'];
 const isAr = (s) => /[\u0600-\u06FF]/.test(s);
+const pagesHtml = (p) => esc(p).replace(/(\d+)\s*[–-]\s*(\d+)/, '<bdi dir="ltr">$1 – $2</bdi>');
 
 let D = null;
 let words = [], wordById = {}, lessons = [], lessonById = {}, grammar = [], grammarById = {}, questions = [], quizzes = [], quizById = {};
@@ -194,9 +195,11 @@ function pgReview() {
     <div class="row"><a class="btn primary" href="#/vocab">روح للمفردات</a><a class="btn" href="#/">الرئيسية</a></div>`;
   return `<div class="hero"><span class="en">Spaced repetition</span><h1>المراجعة</h1>
     <p>كلمة ${RV.i + 1} من ${RV.queue.length} · خلصت ${RV.done} في الجلسة دي</p></div>
-  <div class="flash">
-    <div class="en">${esc(w.en)}</div>
-    ${RV.flipped ? `<div class="ar">${esc(w.ar)}</div><div class="sub">${esc(w.def)}</div><div class="sub" dir="ltr" style="font-style:italic">${esc(w.ex)}</div>` : `<div class="hint">حاول تفتكر معناها الأول</div>`}
+  <div class="flash ${RV.flipped ? 'flipped' : ''}">
+    <div class="flash-inner">
+      <div class="face front"><div class="en">${esc(w.en)}</div><div class="hint">حاول تفتكر معناها الأول</div></div>
+      <div class="face back"><div class="ar">${esc(w.ar)}</div><div class="sub">${esc(w.def)}</div><div class="sub" dir="ltr" style="font-style:italic">${esc(w.ex)}</div></div>
+    </div>
   </div>
   <div class="row">${RV.flipped
       ? `<button class="btn primary" data-act="rate" data-v="1">عرفتها</button><button class="btn" data-act="rate" data-v="0">نسيتها</button>`
@@ -207,13 +210,15 @@ function pgReview() {
 function pgLessons() {
   return `<div class="hero"><span class="en">Lessons</span><h1>الدروس</h1>
     <p>الوحدة أربع بنود. كل بند فيه الفكرة الكبيرة، شرح خطوة خطوة، والأخطاء اللي بتتسأل في الامتحان. ذاكر الدرس الأول، وبعدها الاختبار بتاعه يفتح.</p></div>
-  <section class="sec"><div class="grid g2c">${lessons.map(l => `
-    <a class="card" href="#/lesson/${l.id}" style="text-decoration:none;display:block">
-      <div class="step">${l.num} · ${esc(l.section)}</div>
-      <h3 style="margin:6px 0 2px;font-size:17px;direction:ltr;text-align:left">${esc(l.title)}</h3>
-      <p style="color:var(--ink2);margin:0;font-size:14px">${esc(l.titleAr)}</p>
-      <p style="color:var(--ink3);margin:8px 0 0;font-size:12px">${esc(l.pages)} · ${P.lessons[l.id] ? 'خلصته ✓' : 'لسه'}</p>
-    </a>`).join('')}</div></section>`;
+  <section class="sec"><div class="rows">${lessons.map((l, i) => {
+    const done = P.lessons[l.id];
+    const hot = !done && lessons.slice(0, i).every(x => P.lessons[x.id]);
+    return `<a class="lrow ${hot ? 'hot' : ''}" href="#/lesson/${l.id}">
+      <span class="badge-num">${l.num.split('.')[1]}</span>
+      <span class="body"><span class="t">${esc(l.title)}${hot ? '<span class="new-tag">جديد</span>' : ''}</span>
+      <span class="s">${esc(l.titleAr)} · ${pagesHtml(l.pages)}</span></span>
+      <span class="side">${done ? 'خلصته ✓' : ''}</span></a>`;
+  }).join('')}</div></section>`;
 }
 
 function pgLesson(id) {
@@ -238,12 +243,12 @@ function pgLesson(id) {
 function pgGrammar() {
   return `<div class="hero"><span class="en">Grammar</span><h1>القواعد</h1>
     <p>أربع قواعد في الوحدة. كل واحدة مشروحة من الصفر، بجدول ومثال، وبعدها أسئلة.</p></div>
-  <section class="sec"><div class="grid g2c">${grammar.map(g => {
+  <section class="sec"><div class="rows">${grammar.map((g, i) => {
       const st = P.grammar[g.id];
-      return `<a class="card" href="#/grammar/${g.id}" style="text-decoration:none;display:block">
-        <h3 style="margin:0;font-size:16px;direction:ltr;text-align:left">${esc(g.title)}</h3>
-        <p style="color:var(--ink2);margin:4px 0 0;font-size:14px">${esc(g.titleAr)}</p>
-        <p style="color:var(--ink3);margin:8px 0 0;font-size:12px">${st ? `${st.ok} من ${st.total} صح` : 'لسه'}</p></a>`;
+      return `<a class="lrow" href="#/grammar/${g.id}">
+        <span class="badge-num">${i + 1}</span>
+        <span class="body"><span class="t">${esc(g.title)}</span><span class="s">${esc(g.titleAr)}</span></span>
+        <span class="side">${st ? `${st.ok}/${st.total}` : ''}</span></a>`;
     }).join('')}</div></section>`;
 }
 
@@ -460,3 +465,19 @@ const MAPS = [
     story: 'خمس أصحاب بدأوا حملة (grassroots). أول ما شافوا نتيجة واضحة (feedback) كمّلوا (persistence). واحد فيهم عمل سخّان رخيص (inexpensive) محطوط صح على السطح (specially positioned). النتيجة: collective action وتجربة memorable.' },
 ];
 boot().catch(err => { $('#app').innerHTML = `<div class="card">مشكلة في التحميل: ${esc(err.message)}</div>`; });
+
+// 3D tilt on cards and rows
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.addEventListener('pointermove', (e) => {
+    const el = e.target.closest('.card, .lrow, .wordcard');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(900px) rotateY(${px * 4}deg) rotateX(${-py * 4}deg) translateY(-2px)`;
+  });
+  document.addEventListener('pointerout', (e) => {
+    const el = e.target.closest('.card, .lrow, .wordcard');
+    if (el) el.style.transform = '';
+  });
+}
