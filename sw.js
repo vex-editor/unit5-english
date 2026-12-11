@@ -1,5 +1,5 @@
-const CACHE = 'unit5-v2';
-const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'data.json'];
+const CACHE = 'unit5-v3';
+const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'data.json', 'site.webmanifest', '1-web-192.png', '2-web-512.png', '3-web-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
